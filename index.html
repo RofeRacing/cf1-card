@@ -31,6 +31,15 @@ function onDayChange(){
 function setMode(m){ MODE=m; document.getElementById('btnV3').className='tab'+(m==='v3'?' active':''); document.getElementById('btnV2').className='tab'+(m==='v2'?' active':''); render(); }
 function onOdds(k,val){ const v=parseFloat(val); if(v>0) LIVE[k]=v; else delete LIVE[k]; render(); }
 function toggleStar(k){ STARS[k]=!STARS[k]; localStorage.setItem('cf1_stars',JSON.stringify(STARS)); render(); }
+function classifyRaceABCD(r, list){
+  const nm=(r.race_name||'').toLowerCase(), trk=(r.going||'').toLowerCase();
+  const d=Number(r.dist_m||0), n=list.filter(x=>x.rating>0).length||list.length;
+  if(/maiden|mdn|2yo|two-year|debut|hurdle|steeple|jump|picnic|non-tab/.test(nm) || /heavy\s*10/.test(trk) || (d>=2000 && n<8)) return {tier:'D', label:'TIER D: EXCLUDE'};
+  if(r.fallback || (r.cov_pct!==undefined && r.cov_pct<60) || d>2000 || /heavy\s*[89]|firm|synth/.test(trk)) return {tier:'C', label:'TIER C: RESEARCH'};
+  const prefDist=(d>=1200 && d<=1800), prefField=(n>=8 && n<=14);
+  if(prefDist && prefField && !/3yo|wfa|weight for age|bm5[0-9]|bm6[0-2]|class 1|0-58|0-64/.test(nm) && !/soft\s*7/.test(trk)) return {tier:'A', label:'TIER A: PREFERRED'};
+  return {tier:'B', label:'TIER B: ACCEPTABLE'};
+}
 function computeLiveV3(r, day){
   const isHold=(MODE==='v3' && r.cov_pct!==undefined && r.cov_pct<60);
   let arr=r.v3.map(u=>{
@@ -42,18 +51,24 @@ function computeLiveV3(r, day){
     return {...u, adj_r: +(u.rating+pen).toFixed(2), live: lv, lnotes: notes};
   });
   if(MODE==='v3') arr.sort((a,b)=>b.adj_r-a.adj_r);
-  const topR=arr[0].adj_r, exps=arr.map(x=>x.rating>0?Math.exp((x.adj_r-topR)/8.0):0), tot=exps.reduce((a,b)=>a+b,0)||1;
+  const topR=arr[0].adj_r, edge=arr.length>=2?(arr[0].adj_r-arr[1].adj_r):0;
+  const exps=arr.map(x=>x.rating>0?Math.exp((x.adj_r-topR)/8.0):0), tot=exps.reduce((a,b)=>a+b,0)||1;
+  const abcd=classifyRaceABCD(r, arr);
   return arr.map((x,i)=>{
     const fo=(MODE==='v2')?+Number(x.fair||99).toFixed(2):(x.rating>0?+(1/Math.max(0.005,exps[i]/tot)).toFixed(2):99.0);
     const minW=(MODE==='v2')?+Number(x.min_w||fo*1.10).toFixed(2):+(fo*0.75).toFixed(2);
     const maxW=(MODE==='v2')?+Number(x.max_w||Math.min(25,fo*2.50)).toFixed(2):+Math.min(25,fo*1.40).toFixed(2);
-    let act=isHold?'<span class="b-pass">HOLD (&lt;60% DATA)</span>':'<span class="b-watch">ENTER LIVE $</span>';
-    if(!isHold && x.live>0){
-      if(x.live<minW) act='<span class="b-pass">PASS (SHORT)</span>';
-      else if(x.live>maxW) act='<span class="b-pass">DROP (DRIFTER)</span>';
-      else act='<span class="b-play">PLAY (CONFIRMED)</span>';
+    const isSweet=(i===0 && fo>=2.0 && fo<=6.5 && x.used>=3 && edge>=0.50 && edge<3.50 && (abcd.tier==='A'||abcd.tier==='B'));
+    let act=isHold?'<span class="b-pass">HOLD (&lt;60% DATA)</span>':(abcd.tier==='D'?'<span class="b-pass">PASS (TIER D)</span>':'<span class="b-watch">WATCH / ENTER $</span>');
+    if(!isHold && abcd.tier!=='D' && x.live>0){
+      if(x.live>25.0 || x.live>fo*2.50) act='<span class="b-pass">PASS (MAX SANITY)</span>';
+      else if(x.live<minW) act='<span class="b-pass">PASS (SHORT)</span>';
+      else if(x.live>maxW) act='<span class="b-pass">PASS (DRIFTER)</span>';
+      else act=isSweet?'<span class="b-play">PRIME (SWEET-SPOT)</span>':'<span class="b-play">VALUE (QUALIFIED)</span>';
+    } else if(!isHold && isSweet){
+      act='<span class="b-watch">PRIME CANDIDATE</span>';
     }
-    return {...x, rank:i+1, fair:fo, min_w:minW, max_w:maxW, act};
+    return {...x, rank:i+1, fair:fo, min_w:minW, max_w:maxW, act, abcd};
   });
 }
 function render(){
@@ -87,7 +102,7 @@ function render(){
     const winLabel=(MODE==='v3'?'Target (0.75x–1.40x)':'Play (+10%–2.5x)');
     const fbTag=r.fallback?' <span class="tag">INTERSTATE / FALLBACK</span>':'';
     const div=document.createElement('div'); div.className='card'+(isChg?' diff':'');
-    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) — ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>★</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) — ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} <span class="tag">${list[0].abcd.label}</span> ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>★</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
     app.appendChild(div);
   }
 }

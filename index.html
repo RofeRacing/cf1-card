@@ -40,6 +40,15 @@ function classifyRaceABCD(r, list){
   if(prefDist && prefField && !/3yo|wfa|weight for age|bm5[0-9]|bm6[0-2]|class 1|0-58|0-64/.test(nm) && !/soft\s*7/.test(trk)) return {tier:'A', label:'TIER A: PREFERRED'};
   return {tier:'B', label:'TIER B: ACCEPTABLE'};
 }
+function classifyRaceABCD(r, list){
+  const nm=(r.race_name||'').toLowerCase(), trk=(r.going||'').toLowerCase();
+  const d=Number(r.dist_m||0), n=list.filter(x=>x.rating>0).length||list.length;
+  if(/maiden|mdn|2yo|two-year|debut|hurdle|steeple|jump|picnic|non-tab/.test(nm) || /heavy\s*10/.test(trk) || (d>=2000 && n<8)) return {tier:'D', label:'TIER D: EXCLUDE'};
+  if(r.fallback || (r.cov_pct!==undefined && r.cov_pct<60) || d>2000 || /heavy\s*[89]|firm|synth/.test(trk)) return {tier:'C', label:'TIER C: RESEARCH'};
+  const prefDist=(d>=1200 && d<=1800), prefField=(n>=8 && n<=14);
+  if(prefDist && prefField && !/3yo|wfa|weight for age|bm5[0-9]|bm6[0-2]|class 1|0-58|0-64/.test(nm) && !/soft\s*7/.test(trk)) return {tier:'A', label:'TIER A: PREFERRED'};
+  return {tier:'B', label:'TIER B: ACCEPTABLE'};
+}
 function computeLiveV3(r, day){
   const isHold=(MODE==='v3' && r.cov_pct!==undefined && r.cov_pct<60);
   let arr=r.v3.map(u=>{
@@ -102,7 +111,7 @@ function render(){
     const winLabel=(MODE==='v3'?'Target (0.75x–1.40x)':'Play (+10%–2.5x)');
     const fbTag=r.fallback?' <span class="tag">INTERSTATE / FALLBACK</span>':'';
     const div=document.createElement('div'); div.className='card'+(isChg?' diff':'');
-    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) — ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} <span class="tag">${list[0].abcd.label}</span> ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>★</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) — ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} <span class="tag">${list[0].abcd.label}</span> <span class="tag">${list[0].abcd.label}</span> ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>★</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
     app.appendChild(div);
   }
 }

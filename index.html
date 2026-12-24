@@ -32,6 +32,7 @@ function setMode(m){ MODE=m; document.getElementById('btnV3').className='tab'+(m
 function onOdds(k,val){ const v=parseFloat(val); if(v>0) LIVE[k]=v; else delete LIVE[k]; render(); }
 function toggleStar(k){ STARS[k]=!STARS[k]; localStorage.setItem('cf1_stars',JSON.stringify(STARS)); render(); }
 function computeLiveV3(r, day){
+  const isHold=(MODE==='v3' && r.cov_pct!==undefined && r.cov_pct<60);
   let arr=r.v3.map(u=>{
     const k=day+'|'+r.venue+'|'+r.race_number+'|'+u.horse, lv=LIVE[k]||0;
     let pen=(MODE==='v3' && u.days_off>=90 && lv>7.50)?-2.00:0.0;
@@ -41,12 +42,13 @@ function computeLiveV3(r, day){
     return {...u, adj_r: +(u.rating+pen).toFixed(2), live: lv, lnotes: notes};
   });
   if(MODE==='v3') arr.sort((a,b)=>b.adj_r-a.adj_r);
-  const topR=arr[0].adj_r, exps=arr.map(x=>Math.exp((x.adj_r-topR)/8.0)), tot=exps.reduce((a,b)=>a+b,0)||1;
+  const topR=arr[0].adj_r, exps=arr.map(x=>x.rating>0?Math.exp((x.adj_r-topR)/8.0):0), tot=exps.reduce((a,b)=>a+b,0)||1;
   return arr.map((x,i)=>{
-    const fo=+(1/Math.max(0.005,exps[i]/tot)).toFixed(2);
-    const minW=+(fo*(MODE==='v3'?0.75:1.10)).toFixed(2), maxW=+Math.min(25,fo*(MODE==='v3'?1.40:2.50)).toFixed(2);
-    let act=(MODE==='v3' && r.cov_pct!==undefined && r.cov_pct<60)?'<span class="b-pass">HOLD (&lt;60% DATA)</span>':'<span class="b-watch">ENTER LIVE $</span>';
-    if(x.live>0){
+    const fo=(MODE==='v2')?+Number(x.fair||99).toFixed(2):(x.rating>0?+(1/Math.max(0.005,exps[i]/tot)).toFixed(2):99.0);
+    const minW=(MODE==='v2')?+Number(x.min_w||fo*1.10).toFixed(2):+(fo*0.75).toFixed(2);
+    const maxW=(MODE==='v2')?+Number(x.max_w||Math.min(25,fo*2.50)).toFixed(2):+Math.min(25,fo*1.40).toFixed(2);
+    let act=isHold?'<span class="b-pass">HOLD (&lt;60% DATA)</span>':'<span class="b-watch">ENTER LIVE $</span>';
+    if(!isHold && x.live>0){
       if(x.live<minW) act='<span class="b-pass">PASS (SHORT)</span>';
       else if(x.live>maxW) act='<span class="b-pass">DROP (DRIFTER)</span>';
       else act='<span class="b-play">PLAY (CONFIRMED)</span>';

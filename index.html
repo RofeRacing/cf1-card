@@ -85,6 +85,15 @@ function classifyRaceABCD(r, list){
   if(prefDist && prefField && !/3yo|wfa|weight for age|bm5[0-9]|bm6[0-2]|class 1|0-58|0-64/.test(nm) && !/soft\s*7/.test(trk)) return {tier:'A', label:'TIER A: PREFERRED'};
   return {tier:'B', label:'TIER B: ACCEPTABLE'};
 }
+function classifyRaceABCD(r, list){
+  const nm=(r.race_name||'').toLowerCase(), trk=(r.going||'').toLowerCase();
+  const d=Number(r.dist_m||0), n=list.filter(x=>x.rating>0).length||list.length;
+  if(/maiden|mdn|2yo|two-year|debut|hurdle|steeple|jump|picnic|non-tab/.test(nm) || /heavy\s*10/.test(trk) || (d>=2000 && n<8)) return {tier:'D', label:'TIER D: EXCLUDE'};
+  if(r.fallback || (r.cov_pct!==undefined && r.cov_pct<60) || d>2000 || /heavy\s*[89]|firm|synth/.test(trk)) return {tier:'C', label:'TIER C: RESEARCH'};
+  const prefDist=(d>=1200 && d<=1800), prefField=(n>=8 && n<=14);
+  if(prefDist && prefField && !/3yo|wfa|weight for age|bm5[0-9]|bm6[0-2]|class 1|0-58|0-64/.test(nm) && !/soft\s*7/.test(trk)) return {tier:'A', label:'TIER A: PREFERRED'};
+  return {tier:'B', label:'TIER B: ACCEPTABLE'};
+}
 function computeLiveV3(r, day){
   const isHold=(MODE==='v3' && r.cov_pct!==undefined && r.cov_pct<60);
   let arr=r.v3.map(u=>{

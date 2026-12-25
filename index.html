@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+﻿<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>CF1 Family Dual Card (2026-12-23)</title><style>
     body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:12px}
     .hdr{background:#1e293b;padding:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid #334155}
@@ -18,7 +18,7 @@
     .why-box{background:#0f172a;padding:7px 10px;border-radius:6px;margin-top:6px;font-size:12px;color:#93c5fd;border-left:3px solid #3b82f8}
     .diff-banner{background:#451a03;color:#fcd34d;padding:6px 9px;border-radius:6px;margin-top:6px;font-size:12px}
     .qbox{background:#0f172a;padding:7px 10px;border-radius:6px;margin-top:6px;font-size:12px;color:#cbd5e1}
-    </style></head><body><div class="hdr"><div><b style="font-size:16px">CF1 Family Race Card</b><br><small style="color:#94a3b8">Updated: 10:03 AM AEDT · All States + Date History + Settled Top-4 & Payouts</small></div><div class="tabs"><select id="daySel" onchange="onDayChange()"></select><select id="venSel" onchange="render()"></select><button id="btnV3" class="tab active" onclick="setMode('v3')">V3 Lab (New Rules)</button><button id="btnV2" class="tab" onclick="setMode('v2')">V2 Locked</button><label style="font-size:13px"><input type="checkbox" id="onlyDiff" onchange="render()"> Changes Only</label></div></div><div id="app"></div><script>
+    </style></head><body><div class="hdr"><div><b style="font-size:16px">CF1 Family Race Card</b><br><small style="color:#94a3b8">Updated: 10:03 AM AEDT Â· All States + Date History + Settled Top-4 & Payouts</small></div><div class="tabs"><select id="daySel" onchange="onDayChange()"></select><select id="venSel" onchange="render()"></select><button id="btnV3" class="tab active" onclick="setMode('v3')">V3 Lab (New Rules)</button><button id="btnV2" class="tab" onclick="setMode('v2')">V2 Locked</button><label style="font-size:13px"><input type="checkbox" id="onlyDiff" onchange="render()"> Changes Only</label></div></div><div id="app"></div><script>
 const ALL_DAYS={}; let MODE='v3'; const LIVE={}; const STARS=JSON.parse(localStorage.getItem('cf1_stars')||'{}');
 const daySel=document.getElementById('daySel'), venSel=document.getElementById('venSel');
 Object.keys(ALL_DAYS).forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=d; daySel.appendChild(o); });
@@ -150,8 +150,8 @@ function render(){
     const ord=['1st','2nd','3rd','4th'];
     const p1=t4.find(x=>x.pos===1), p2=t4.find(x=>x.pos===2);
     let payStr='';
-    if((r.q_div||0)>0||(r.e_div||0)>0) payStr=` · <b>Quinella: $${Number(r.q_div||0).toFixed(2)} | Exacta: $${Number(r.e_div||0).toFixed(2)}</b>`;
-    else if(p1&&p2&&Number(p1.sp)>0&&Number(p2.sp)>0) payStr=` · <b>Est. Quinella: ~$${Math.max(2.5,Number(p1.sp)*Number(p2.sp)*0.45).toFixed(2)} | Est. Exacta: ~$${Math.max(4,Number(p1.sp)*Number(p2.sp)*0.85).toFixed(2)}</b>`;
+    if((r.q_div||0)>0||(r.e_div||0)>0) payStr=` Â· <b>Quinella: $${Number(r.q_div||0).toFixed(2)} | Exacta: $${Number(r.e_div||0).toFixed(2)}</b>`;
+    else if(p1&&p2&&Number(p1.sp)>0&&Number(p2.sp)>0) payStr=` Â· <b>Est. Quinella: ~$${Math.max(2.5,Number(p1.sp)*Number(p2.sp)*0.45).toFixed(2)} | Est. Exacta: ~$${Math.max(4,Number(p1.sp)*Number(p2.sp)*0.85).toFixed(2)}</b>`;
     const resBanner=t4.length?`<div class="qbox" style="border-left:3px solid #22c55e;color:#86efac"><b>Official Top 4:</b> ${t4.map(x=>`${ord[x.pos-1]} No.${x.no||'-'} ${x.horse} ($${Number(x.sp||0).toFixed(2)})`).join(' | ')}${payStr}</div>`:'';
     for(const u of list){
       if(u.used>=3 && qp.length<3 && !(u.live>u.max_w)) qp.push('No.'+u.no+' '+u.horse);
@@ -160,12 +160,12 @@ function render(){
       const st=STARS[k]?'on':'';
       const rp=Number(u.res_pos||99), rsp=Number(u.res_sp||0);
       const resCell=(rp>=1&&rp<90)?(rp===1?`<span class="b-play">1st ($${rsp.toFixed(2)})</span>`:`#${rp} ($${rsp.toFixed(2)})`):'-';
-      rows+=`<tr><td><span class="star ${st}" onclick="toggleStar('${kEsc}')">★</span></td><td>#${u.rank}</td><td><b>${u.no||'-'}</b></td><td><b>${u.horse}</b></td><td>${u.jockey||'-'}</td><td>${u.wgt||'-'}</td><td>${u.bar||'-'}</td><td><b>${u.l7||'-'}</b></td><td>${u.sr_win||'-'}</td><td>${u.sr_trk||'-'}</td><td>${u.sr_dst||'-'}</td><td>${u.sr_gng||'-'}</td><td>${Number(u.adj_r||0).toFixed(2)}</td><td>$${Number(u.fair||0).toFixed(2)}</td><td><b>$${Number(u.min_w||0).toFixed(2)}–$${Number(u.max_w||0).toFixed(2)}</b></td><td><input class="odds" type="number" step="0.1" value="${u.live||''}" placeholder="0.0" onchange="onOdds('${kEsc}',this.value)"></td><td>${u.act}</td><td>${resCell}</td><td>${tags||'-'}</td></tr>`;
+      rows+=`<tr><td><span class="star ${st}" onclick="toggleStar('${kEsc}')">â˜…</span></td><td>#${u.rank}</td><td><b>${u.no||'-'}</b></td><td><b>${u.horse}</b></td><td>${u.jockey||'-'}</td><td>${u.wgt||'-'}</td><td>${u.bar||'-'}</td><td><b>${u.l7||'-'}</b></td><td>${u.sr_win||'-'}</td><td>${u.sr_trk||'-'}</td><td>${u.sr_dst||'-'}</td><td>${u.sr_gng||'-'}</td><td>${Number(u.adj_r||0).toFixed(2)}</td><td>$${Number(u.fair||0).toFixed(2)}</td><td><b>$${Number(u.min_w||0).toFixed(2)}â€“$${Number(u.max_w||0).toFixed(2)}</b></td><td><input class="odds" type="number" step="0.1" value="${u.live||''}" placeholder="0.0" onchange="onOdds('${kEsc}',this.value)"></td><td>${u.act}</td><td>${resCell}</td><td>${tags||'-'}</td></tr>`;
     }
-    const winLabel=(MODE==='v3'?'Target (0.75x–1.40x)':'Play (+10%–2.5x)');
+    const winLabel=(MODE==='v3'?'Target (0.75xâ€“1.40x)':'Play (+10%â€“2.5x)');
     const fbTag=r.fallback?' <span class="tag">INTERSTATE / FALLBACK</span>':'';
     const div=document.createElement('div'); div.className='card'+(isChg?' diff':'');
-    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) — ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} <span class="tag">${list[0].abcd.label}</span> <span class="tag">${list[0].abcd.label}</span> <span class="tag">${list[0].abcd.label}</span> <span class="tag">${list[0].abcd.label}</span> <span class="tag">${list[0].abcd.label}</span> ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>★</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+    div.innerHTML=`<div><b>${r.venue} R${r.race_number}</b> (${r.dist_m||'?'}m) â€” ${r.race_name} <small style="color:#38bdf8">(Edge +${edge.toFixed(2)})</small>${fbTag} <span class="tag">${list[0].abcd.label}</span> ${r.cov_pct!==undefined?(r.cov_pct>=60?`<span class="b-play" style="margin-left:6px">Data ${r.cov_pct}%</span>`:`<span class="b-watch" style="margin-left:6px">HOLD: Data ${r.cov_pct}% (&lt;60%)</span>`):""}</div>`+(isChg?`<div class="diff-banner"><b>V3 vs V2 Pick Change:</b> V3 selects <b>${list[0].horse}</b> vs V2 <b>${r.v2_top}</b></div>`:'')+`<div class="why-box">${whyTxt}</div>${resBanner}<div class="qbox"><b>Top-3 Quinella Box (${MODE.toUpperCase()}):</b> ${qp.join('  |  ')||'None'}</div><table><thead><tr><th>â˜…</th><th>Rk</th><th>No</th><th>Horse</th><th>Jockey</th><th>Wgt</th><th>Bar</th><th>Last 7</th><th>Win %</th><th>Track %</th><th>Dist %</th><th>Going %</th><th>CF1</th><th>Fair</th><th>${winLabel}</th><th>Live $</th><th>Signal</th><th>Result / SP</th><th>V3 Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
     app.appendChild(div);
   }
 }

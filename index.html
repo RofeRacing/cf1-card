@@ -141,7 +141,7 @@ function render(){
     if(ven!=='ALL VENUES' && r.venue!==ven) continue;
     const list=(MODE==='v3'?computeLiveV3(r,day):computeLiveV3({...r,v3:r.v2},day));
     const isChg=(list[0].horse!==r.v2_top);
-    if(onlyDiff && !isChg) continue; if(document.getElementById("onlyTierA")?.checked && list[0].abcd.tier!=="A") continue;
+    if(onlyDiff && !isChg) continue; if(document.getElementById("onlyTierA").checked && list[0].abcd.tier!=="A") continue;
     const edge=list.length>=2?(list[0].adj_r-list[1].adj_r):0; let qp=[], rows='';
     const t1=list[0];
     const whyTxt=`Why #1 Leads: ${t1.horse} holds a +${edge.toFixed(2)} pt edge (${t1.sr_win} Win SR, Last 7: ${t1.l7}${t1.bar?', Bar '+t1.bar:''}${t1.lnotes.length?', '+t1.lnotes.join(', '):''}).`;
@@ -171,5 +171,6 @@ function render(){
 }
 onDayChange();
 </script></body></html>
+
 
 

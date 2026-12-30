@@ -95,7 +95,7 @@ window.addEventListener("load", function(){ if((!location.hash || !location.hash
 })();
 </script>
 
-</head><body><div class="top"><div><b>CF1 Family Race Card<span id="syncPill" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#064e3b;color:#6ee7b7;border:1px solid #10b981;margin-left:8px;">LIVE OK</span><a id="btnRunCard" href="cf1://start" style="display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#2563eb;color:#ffffff;text-decoration:none;margin-left:8px;border:1px solid #60a5fa;">Run Today's Card</a><script>(function(){if(location.protocol==="file:"){const el=document.getElementById("btnRunCard");if(el)el.style.display="inline-flex";}})();</script><script>(function(){const TS=1798669268;function u(){const p=document.getElementById("syncPill");if(!p)return;const m=Math.max(0,Math.floor((Date.now()/1000-TS)/60));const n=(typeof LIVE!=="undefined")?Object.keys(LIVE).length:0;if(m<=7){p.style.background="#064e3b";p.style.color="#6ee7b7";p.style.borderColor="#10b981";p.textContent="LIVE OK ("+m+"m ago | "+n+" odds)";}else{p.style.background="#7f1d1d";p.style.color="#fca5a5";p.style.borderColor="#ef4444";p.textContent="SYNC STALE ("+m+"m ago)";}}u();setInterval(u,15000);(function(){
+</head><body><div class="top"><div><b>CF1 Family Race Card<span id="syncPill" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#064e3b;color:#6ee7b7;border:1px solid #10b981;margin-left:8px;">LIVE OK</span><a id="btnRunCard" href="cf1://start" style="display:none;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#2563eb;color:#ffffff;text-decoration:none;margin-left:8px;border:1px solid #60a5fa;">Run Today's Card</a><script>(function(){if(location.protocol==="file:"){const el=document.getElementById("btnRunCard");if(el)el.style.display="inline-flex";}})();</script><script>(function(){const TS=1798669296;function u(){const p=document.getElementById("syncPill");if(!p)return;const m=Math.max(0,Math.floor((Date.now()/1000-TS)/60));const n=(typeof LIVE!=="undefined")?Object.keys(LIVE).length:0;if(m<=7){p.style.background="#064e3b";p.style.color="#6ee7b7";p.style.borderColor="#10b981";p.textContent="LIVE OK ("+m+"m ago | "+n+" odds)";}else{p.style.background="#7f1d1d";p.style.color="#fca5a5";p.style.borderColor="#ef4444";p.textContent="SYNC STALE ("+m+"m ago)";}}u();setInterval(u,15000);(function(){
   let _restoring = false;
   function saveHash(){
     if(_restoring) return;
@@ -3257,9 +3257,9 @@ function render(){
     if(MODE==='benter'){
     const baseList = (r.v2 && r.v2.length ? r.v2 : r.v3) || [];
     const normV = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const cleanVn = normV((r.venue||'').replace(/^[0-9]+[.][ ]*/,''));
+    const cleanVn = normV((r.venue||'').replace(/^[0-9]+[.][ ]*/,'');
     const bList = (typeof BENTER_UI!=='undefined' && Array.isArray(BENTER_UI.races)) ? BENTER_UI.races : [];
-    const bRace = bList.find(x => normV((x.venue||'').replace(/^[0-9]+[.][ ]*/,'')) === cleanVn && Number(x.race_number) === Number(r.race_number));
+    const bRace = bList.find(x => normV((x.venue||'').replace(/^[0-9]+[.][ ]*/,'') === cleanVn && Number(x.race_number) === Number(r.race_number));
     const bMap = {};
     if(bRace && Array.isArray(bRace.runners)) bRace.runners.forEach(x => { bMap[(x.horse||'').toLowerCase().trim()] = x; });
     rawList = baseList.map(u => {

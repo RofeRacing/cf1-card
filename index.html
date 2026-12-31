@@ -12,7 +12,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-qual{background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:5px;font-weight:700;font-size:11px}.res-1{background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}.res-p{background:#1e3a8a;color:#93c5fd;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}.res-u{color:#64748b;font-size:11px}.val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 8:23 PM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 8:25 PM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B</button><button id="btnV3" onclick="setMode('v3')">V3 Lab</button><button id="btnV2" onclick="setMode('v2')">V2 Locked</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -96,7 +96,7 @@ function render(){
       return m;
     };
     const abFin=abAll.filter(r=>Object.keys(getResMap(r)).length>0);
-    const sysList=[{id:"benter",name:"Benter A+B"},{id:"v3",name:"V3 Lab"},{id:"v2",name:"V2 Locked"}];
+    const sysList=[{id:"benter",name:"Benter A+B (Win Signals)"},{id:"v3",name:"V3 Lab (Top 4 Exotics)"},{id:"v2",name:"V2 Locked (Top 4 Exotics)"}];
     const sumRows=sysList.map(s=>{
       let wHit=0,qHit=0,tHit=0,f4Hit=0,qElig=0,tElig=0,f4Elig=0;
       for(const r of abFin){
@@ -134,7 +134,7 @@ function render(){
       const gridRows=[0,1,2,3].map(idx=>`<tr><td><b>#${idx+1}</b></td><td>${fmtCell(b4[idx])}</td><td>${fmtCell(v34[idx])}</td><td>${fmtCell(v24[idx])}</td></tr>`).join("");
       const rc=document.createElement("div");rc.className="card";
       rc.innerHTML=`<div class="card-hd"><div>${r.jump_lbl?`<span class="tag">${r.jump_lbl}</span>`:""} <span>${cv} R${r.race_number}</span> <span class="tag">${r.distance||r.dist||r.dist_m||''}m</span> <span style="font-weight:400;color:#cbd5e1">${r.race_name||''}</span> <span class="tag t${tier}">TIER ${tier}</span></div><div>${(r.going||r.track_cond)?`<span class="tag" style="color:#34d399;border-color:#065f46">Going: ${r.going||r.track_cond}</span>`:''}</div></div>${resBanner}
-      <table style="table-layout:auto"><thead><tr><th style="width:55px">Rank</th><th>Benter A+B Top 4</th><th>V3 Lab Top 4</th><th>V2 Locked Top 4</th></tr></thead><tbody>${gridRows}</tbody></table>`;
+      <table style="table-layout:auto"><thead><tr><th style="width:55px">Rank</th><th>Benter A+B (Positive-Edge Win Signals)</th><th>V3 Lab (Top 4 Exotics)</th><th>V2 Locked (Top 4 Exotics)</th></tr></thead><tbody>${gridRows}</tbody></table>`;
       app.appendChild(rc);
     }
     return;
@@ -146,7 +146,7 @@ function render(){
       return hasT4||hasP;
     });
     const abRaces=finRaces.filter(r=>["A","B"].includes(getTier(r)));
-    const sysDefs=[{id:"benter",name:"Benter A+B"},{id:"v3",name:"V3 Lab"},{id:"v2",name:"V2 Locked"}];
+    const sysDefs=[{id:"benter",name:"Benter A+B (Win Signals)"},{id:"v3",name:"V3 Lab (Top 4 Exotics)"},{id:"v2",name:"V2 Locked (Top 4 Exotics)"}];
     const calcSys=(sid, pool)=>{
       let r1Count=0,r1Win=0,r1Plc=0,r1Ret=0,valCount=0,valWin=0,valRet=0;
       for(const r of pool){
@@ -176,7 +176,7 @@ function render(){
       }
       const r1Sr=r1Count?(r1Win/r1Count*100).toFixed(1):"0.0",r1PlcSr=r1Count?(r1Plc/r1Count*100).toFixed(1):"0.0",r1Roi=r1Count?((r1Ret-r1Count)/r1Count*100).toFixed(1):"0.0";
       const vSr=valCount?(valWin/valCount*100).toFixed(1):"0.0",vNet=(valRet-valCount).toFixed(2),vRoi=valCount?((valRet-valCount)/valCount*100).toFixed(1):"0.0";
-      return `<tr><td><b>${sid==="benter"?"Benter A+B":(sid==="v3"?"V3 Lab":"V2 Locked")}</b></td><td>${r1Count}</td><td><b>${r1Win}</b> (${r1Sr}%)</td><td>${r1Plc} (${r1PlcSr}%)</td><td style="color:${Number(r1Roi)>=0?'#34d399':'#f87171'}">${Number(r1Roi)>=0?'+':''}${r1Roi}%</td><td>${valCount}</td><td><b>${valWin}</b> (${vSr}%)</td><td style="color:${Number(vNet)>=0?'#34d399':'#f87171'}">${Number(vNet)>=0?'+':''}${vNet}u (${Number(vRoi)>=0?'+':''}${vRoi}%)</td></tr>`;
+      return `<tr><td><b>${sid==="benter"?"Benter A+B (Win Signals)":(sid==="v3"?"V3 Lab (Top 4 Exotics)":"V2 Locked (Top 4 Exotics)")}</b></td><td>${r1Count}</td><td><b>${r1Win}</b> (${r1Sr}%)</td><td>${r1Plc} (${r1PlcSr}%)</td><td style="color:${Number(r1Roi)>=0?'#34d399':'#f87171'}">${Number(r1Roi)>=0?'+':''}${r1Roi}%</td><td>${valCount}</td><td><b>${valWin}</b> (${vSr}%)</td><td style="color:${Number(vNet)>=0?'#34d399':'#f87171'}">${Number(vNet)>=0?'+':''}${vNet}u (${Number(vRoi)>=0?'+':''}${vRoi}%)</td></tr>`;
     };
     const abCard=document.createElement("div");abCard.className="card";
     abCard.innerHTML=`<div class="card-hd"><div>Tier A + B Viable Races Strike Rate & ROI (${d})</div><div style="font-size:12px;color:#34d399;font-weight:700">${abRaces.length} Viable Settled Races</div></div>

@@ -12,7 +12,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-qual{background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:5px;font-weight:700;font-size:11px}.res-1{background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}.res-p{background:#1e3a8a;color:#93c5fd;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}.res-u{color:#64748b;font-size:11px}.val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 4:26 PM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 4:30 PM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B</button><button id="btnV3" onclick="setMode('v3')">V3 Lab</button><button id="btnV2" onclick="setMode('v2')">V2 Locked</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -81,10 +81,11 @@ function render(){
       const hasP=(r.v2||r.v3||[]).some(x=>Number(x.res_pos||99)<=3);
       return hasT4||hasP;
     });
+    const abRaces=finRaces.filter(r=>["A","B"].includes(getTier(r)));
     const sysDefs=[{id:"benter",name:"Benter A+B"},{id:"v3",name:"V3 Lab"},{id:"v2",name:"V2 Locked"}];
-    const calcSys=(sid)=>{
+    const calcSys=(sid, pool)=>{
       let r1Count=0,r1Win=0,r1Plc=0,r1Ret=0,valCount=0,valWin=0,valRet=0;
-      for(const r of finRaces){
+      for(const r of pool){
         const cv=(r.venue||"").replace(/^[0-9]+[.][ ]*/,"").trim();
         const t4Map={};if(Array.isArray(r.full_t4))r.full_t4.forEach((x,idx)=>{t4Map[(x.horse||"").toLowerCase().trim()]={pos:Number(x.pos||idx+1),sp:Number(x.sp||0)};});
         let rows=((r.v2&&r.v2.length?r.v2:r.v3)||[]).map(u=>Object.assign({},u));
@@ -113,12 +114,17 @@ function render(){
       const vSr=valCount?(valWin/valCount*100).toFixed(1):"0.0",vNet=(valRet-valCount).toFixed(2),vRoi=valCount?((valRet-valCount)/valCount*100).toFixed(1):"0.0";
       return `<tr><td><b>${sid==="benter"?"Benter A+B":(sid==="v3"?"V3 Lab":"V2 Locked")}</b></td><td>${r1Count}</td><td><b>${r1Win}</b> (${r1Sr}%)</td><td>${r1Plc} (${r1PlcSr}%)</td><td style="color:${Number(r1Roi)>=0?'#34d399':'#f87171'}">${Number(r1Roi)>=0?'+':''}${r1Roi}%</td><td>${valCount}</td><td><b>${valWin}</b> (${vSr}%)</td><td style="color:${Number(vNet)>=0?'#34d399':'#f87171'}">${Number(vNet)>=0?'+':''}${vNet}u (${Number(vRoi)>=0?'+':''}${vRoi}%)</td></tr>`;
     };
+    const abCard=document.createElement("div");abCard.className="card";
+    abCard.innerHTML=`<div class="card-hd"><div>Tier A + B Viable Races Strike Rate & ROI (${d})</div><div style="font-size:12px;color:#34d399;font-weight:700">${abRaces.length} Viable Settled Races</div></div>
+    <table style="table-layout:auto"><thead><tr><th>System</th><th>Settled</th><th>Rank #1 Wins (SR%)</th><th>Rank #1 Place (1-3)</th><th>Rank #1 ROI</th><th>Value Bets</th><th>Value Wins (SR%)</th><th>Value Net / ROI</th></tr></thead><tbody>${sysDefs.map(s=>calcSys(s.id, abRaces)).join("")}</tbody></table>`;
+    app.appendChild(abCard);
+
     const sumCard=document.createElement("div");sumCard.className="card";
-    sumCard.innerHTML=`<div class="card-hd"><div>3-System Strike Rate & ROI Overview (${d})</div><div style="font-size:12px;color:#94a3b8">${finRaces.length} Settled Races</div></div>
-    <table style="table-layout:auto"><thead><tr><th>System</th><th>Settled</th><th>Rank #1 Wins (SR%)</th><th>Rank #1 Place (1-3)</th><th>Rank #1 ROI</th><th>Value Bets</th><th>Value Wins (SR%)</th><th>Value Net / ROI</th></tr></thead><tbody>${sysDefs.map(s=>calcSys(s.id)).join("")}</tbody></table>`;
+    sumCard.innerHTML=`<div class="card-hd"><div>All Settled Races Overview — Includes Tier C & D (${d})</div><div style="font-size:12px;color:#94a3b8">${finRaces.length} Total Settled Races</div></div>
+    <table style="table-layout:auto"><thead><tr><th>System</th><th>Settled</th><th>Rank #1 Wins (SR%)</th><th>Rank #1 Place (1-3)</th><th>Rank #1 ROI</th><th>Value Bets</th><th>Value Wins (SR%)</th><th>Value Net / ROI</th></tr></thead><tbody>${sysDefs.map(s=>calcSys(s.id, finRaces)).join("")}</tbody></table>`;
     app.appendChild(sumCard);
 
-    const logRows=finRaces.map(r=>{
+    const logRows=(onlyAB?abRaces:finRaces).map(r=>{
       const cv=(r.venue||"").replace(/^[0-9]+[.][ ]*/,"").trim();
       const t4=(Array.isArray(r.full_t4)?r.full_t4:[]).slice().sort((a,b)=>Number(a.pos||9)-Number(b.pos||9));
       const winHorse=t4.length?t4[0].horse:((r.v2||r.v3||[]).find(x=>Number(x.res_pos)===1)||{}).horse||"-";

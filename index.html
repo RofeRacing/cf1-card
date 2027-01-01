@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 7:44 AM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 7:45 AM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -73,7 +73,7 @@ function getTier(r){
   if(d>=1200&&d<=1800&&(_nm0.includes("bm78")||_nm0.includes("bm84")||_nm0.includes("open")||_nm0.includes("stakes")||_nm0.includes("cup"))) return "A";
   return "B";
 }
-var LIVE_NORM={};function saveState(){
+var LIVE_NORM={};window.norm=function(s){return String(s||"").toLowerCase().replace(/^royal\s+|\s+park$/g,"").replace(/[^a-z0-9]/g,"");};function saveState(){
   try{
     sessionStorage.setItem("cf1_state", JSON.stringify({
       y: window.scrollY,
@@ -90,7 +90,7 @@ var LIVE_NORM={};function saveState(){
 window.addEventListener("scroll", saveState, {passive:true});if("scrollRestoration" in history)history.scrollRestoration="manual";window.addEventListener("beforeunload",saveState);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveState();});
 function init(){
   const norm=s=>String(s||"").toLowerCase().replace(/^royal\s+|\s+park$/g,"").replace(/[^a-z0-9]/g,"");
-  Object.entries(LIVE_ODDS||{}).forEach(([k,v])=>{const p=k.split("|");if(p.length>=4){LIVE_NORM[`${norm(p[1])}|${Number(p[2])}|${norm(p[3])}`]=v;}else if(p.length===3){LIVE_NORM[`${norm(p[0])}|${Number(p[1])}|${norm(p[2])}`]=v;}});
+  function rebuildLiveNorm(selDay){LIVE_NORM={};Object.entries(LIVE_ODDS||{}).forEach(([k,v])=>{const p=k.split("|");if(p.length>=4){if(!selDay||p[0].slice(0,10)===selDay)LIVE_NORM[`${norm(p[1])}|${Number(p[2])}|${norm(p[3])}`]=v;}else if(p.length===3){LIVE_NORM[`${norm(p[0])}|${Number(p[1])}|${norm(p[2])}`]=v;}});}rebuildLiveNorm("2027-01-02");
   let st={};try{st=JSON.parse(sessionStorage.getItem("cf1_state")||"{}");}catch(e){}
   const days=Object.keys(ALL_DAYS).sort().reverse(),ds=document.getElementById("daySel");
   ds.innerHTML=days.map(d=>`<option value="${d}">${d}</option>`).join("");

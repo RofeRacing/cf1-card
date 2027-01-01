@@ -62,10 +62,10 @@ function getCls(r){
 }
 function getTier(r){
   const _nm0=String((r.race_name||"")+" "+(r.race_class||"")+" "+(r.class_norm||"")).toLowerCase();
-  if(/maiden|mdn|2yo|hurdle|steeple/.test(_nm0)) return "D";
+  if(/maiden|mdn|2yo|3yo|hurdle|steeple/.test(_nm0)) return "D";
   const _act=(r.v3||r.v2||[]).filter(u=>!u.scratched);
   const _rated=_act.filter(u=>Number(u.rating||0)>0 && u.l5 && String(u.l5).indexOf(".")>-1);
-  if(_act.length>0 && (_act.filter(u=>Number(u.rating||0)>0).length / _act.length) < 0.50) return "D";
+  if(_act.length>0 && (_act.filter(u=>Number(u.rating||0)>0 && /[0-9]+\.[0-9]+/.test(String(u.figs||""))).length / _act.length) < 0.50) return "D";
   const t=String(r.tier||r.abcd||"").toUpperCase();
   if(["A","B","C","D"].includes(t)) return t;
   const d=Number(r.distance||r.dist_m||0), c=String(r.track_cond||"").toLowerCase();
@@ -271,6 +271,7 @@ const trs=rows.map(u=>{const t4x=t4Map[(u.horse||'').toLowerCase().trim()];if(t4
 }
 init();
 </script></body></html>
+
 
 
 

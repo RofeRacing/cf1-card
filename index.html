@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 9:32 AM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 9:33 AM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -236,11 +236,11 @@ function render(){
         if(sid==="benter"){
           const bm=bRaces.find(x=>normV(x.venue)===normV(cv)&&Number(x.race_number)===Number(r.race_number)),bMap={};
           if(bm&&Array.isArray(bm.runners))bm.runners.forEach(x=>{bMap[(x.horse||"").toLowerCase().trim()]=x;});
-          rows=rows.map(u=>{const bx=bMap[(u.horse||"").toLowerCase().trim()];if(bx){u.rank=bx.bs1_rank||u.rank;u.fair=bx.fair_bs1||u.fair;u.signal=bx.verdict||u.signal;}return u;}).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!(document.getElementById('chkScr')&&document.getElementById('chkScr').checked))rows=rows.filter(u=>!u.scratched);
+          rows=rows.map(u=>{const bx=bMap[(u.horse||"").toLowerCase().trim()];if(bx){u.rank=bx.bs1_rank||u.rank;u.fair=bx.fair_bs1||u.fair;u.signal=bx.verdict||u.signal;}return u;}).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!STATE.showScr)rows=rows.filter(u=>!u.scratched);
         }else if(sid==="v3"&&Array.isArray(r.v3)){
-          rows=r.v3.map(u=>Object.assign({},u)).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!(document.getElementById('chkScr')&&document.getElementById('chkScr').checked))rows=rows.filter(u=>!u.scratched);
+          rows=r.v3.map(u=>Object.assign({},u)).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!STATE.showScr)rows=rows.filter(u=>!u.scratched);
         }else{
-          rows=rows.sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!(document.getElementById('chkScr')&&document.getElementById('chkScr').checked))rows=rows.filter(u=>!u.scratched);
+          rows=rows.sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!STATE.showScr)rows=rows.filter(u=>!u.scratched);
         }
         rows=renormActive(rows);
     const _lps=rows.map(u=>Number(u.live||0)).filter(p=>p>1.01);
@@ -282,7 +282,7 @@ function render(){
         let rows=((r.v2&&r.v2.length?r.v2:r.v3)||[]).map(u=>Object.assign({},u)).filter(u=>!u.scratched);
         if(sid==="benter"){const bm=bRaces.find(x=>normV(x.venue)===normV(cv)&&Number(x.race_number)===Number(r.race_number)),bMap={};if(bm&&Array.isArray(bm.runners))bm.runners.forEach(x=>{bMap[(x.horse||"").toLowerCase().trim()]=x;});rows=rows.map(u=>{const bx=bMap[(u.horse||"").toLowerCase().trim()];if(bx)u.rank=bx.bs1_rank||u.rank;return u;});}
         else if(sid==="v3"&&Array.isArray(r.v3))rows=r.v3.map(u=>Object.assign({},u)).filter(u=>!u.scratched);
-        rows.sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!(document.getElementById('chkScr')&&document.getElementById('chkScr').checked))rows=rows.filter(u=>!u.scratched);
+        rows.sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!STATE.showScr)rows=rows.filter(u=>!u.scratched);
         const h=rows[0]?rows[0].horse:"-";
         const hit=h.toLowerCase().trim()===winHorse.toLowerCase().trim();
         return hit?`<span class="res-1">${h} (WIN)</span>`:h;
@@ -301,7 +301,7 @@ const hasRes=(Array.isArray(r.full_t4)&&r.full_t4.length>0)||placedRunners.lengt
 const pastJump=r.jump_ts&&(Date.now()/1000>Number(r.jump_ts)+720);
 const fin=hasRes||pastJump;if(hf&&fin)continue;
     let rows=((r.v2&&r.v2.length?r.v2:r.v3)||[]).map(u=>Object.assign({},u));
-    if(MODE==="benter"){const bm=bRaces.find(x=>normV(x.venue)===normV(cv)&&Number(x.race_number)===Number(r.race_number)),bMap={};if(bm&&Array.isArray(bm.runners))bm.runners.forEach(x=>{bMap[(x.horse||"").toLowerCase().trim()]=x;});rows=rows.map(u=>{const bx=bMap[(u.horse||"").toLowerCase().trim()];if(bx){u.rank=bx.bs1_rank||u.rank;u.fair=bx.fair_bs1||u.fair;u.edge=bx.edge_pct!==undefined?bx.edge_pct:u.edge;u.signal=bx.verdict||u.signal;}return u;}).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!(document.getElementById('chkScr')&&document.getElementById('chkScr').checked))rows=rows.filter(u=>!u.scratched);}else if(MODE==="v3"&&Array.isArray(r.v3))rows=r.v3.map(u=>Object.assign({},u));
+    if(MODE==="benter"){const bm=bRaces.find(x=>normV(x.venue)===normV(cv)&&Number(x.race_number)===Number(r.race_number)),bMap={};if(bm&&Array.isArray(bm.runners))bm.runners.forEach(x=>{bMap[(x.horse||"").toLowerCase().trim()]=x;});rows=rows.map(u=>{const bx=bMap[(u.horse||"").toLowerCase().trim()];if(bx){u.rank=bx.bs1_rank||u.rank;u.fair=bx.fair_bs1||u.fair;u.edge=bx.edge_pct!==undefined?bx.edge_pct:u.edge;u.signal=bx.verdict||u.signal;}return u;}).sort((a,b)=>Number(a.rank||99)-Number(b.rank||99));rows=renormActive(rows);if(!STATE.showScr)rows=rows.filter(u=>!u.scratched);}else if(MODE==="v3"&&Array.isArray(r.v3))rows=r.v3.map(u=>Object.assign({},u));
     const t4Sorted=(Array.isArray(r.full_t4)?r.full_t4:[]).slice().sort((a,b)=>Number(a.pos||9)-Number(b.pos||9));
 const pSorted=placedRunners.map(x=>({pos:x.no||x.barrier||'',horse:x.horse,sp:Number(x.res_sp||0)}));
 const resList=(t4Sorted.length>=pSorted.length && t4Sorted.length>0)?t4Sorted:(pSorted.length>0?pSorted:t4Sorted);
@@ -313,6 +313,7 @@ const trs=rows.map(u=>{const t4x=t4Map[(u.horse||'').toLowerCase().trim()];if(t4
 }
 init();
 </script></body></html>
+
 
 
 

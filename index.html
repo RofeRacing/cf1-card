@@ -17,7 +17,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 8:33 PM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 8:38 PM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -40,29 +40,21 @@ function getCls(r){
   if(m) return m[1];
   return 'STD';
 }function getBenterWinBadge(u,tier,lp,fp,edge){
-  if(u.scratched) return '<span class="sig-no">SCRATCHED</span>';
-  if(lp<=1.01||fp<=1.01) return '<span class="sig-no">NO LIVE PRICE</span>';
+  if(u.scratched || lp<=1.01 || fp<=1.01) return '<span class="sig-no">-</span>';
   const rk=Number(u.rank||99);
   if(!["A","B"].includes(tier)){
-    return edge>=15 ? `<span class="sig-dng">DANGER (TIER ${tier} +${edge.toFixed(0)}%)</span>` : `<span class="sig-no">PASS (TIER ${tier})</span>`;
+    return edge>=15 ? '<span class="sig-dng">CAUTION</span>' : '<span class="sig-no">-</span>';
   }
-  const t2Tag = (rk<=2) ? '<span class="sig-t2">STRAT #4: TOP-2</span>' : '';
   if(rk<=2 && edge>=5.0 && lp>=1.80 && lp<=12.0){
-    return `<span class="sig-prime">STRAT #7: OVERLAY <=$12 (+${edge.toFixed(1)}%)</span>${t2Tag}`;
-  }
-  if(edge>65 || lp>21.0){
-    return (edge>=8 ? `<span class="sig-dng">DANGER DRIFT (+${edge.toFixed(0)}%)</span>` : '<span class="sig-no">PASS (LONGSHOT)</span>') + t2Tag;
-  }
-  if(rk<=3 && edge>=5.0 && edge<=65.0 && lp>=2.00 && lp<=21.0){
-    return `<span class="sig-val">VALUE WIN (+${edge.toFixed(1)}%)</span>${t2Tag}`;
+    return `<span class="sig-prime">BET: OVERLAY (+${edge.toFixed(0)}%)</span>`;
   }
   if(rk<=2){
-    return `<span class="sig-no">UNDERLAY</span>${t2Tag}`;
+    return '<span class="sig-t2" style="margin-left:0">BET: TOP-2</span>';
   }
-  if(edge>=5.0){
-    return `<span class="sig-dng">DANGER RANK #${rk} (+${edge.toFixed(0)}%)</span>`;
+  if(edge>=5.0 || lp>21.0){
+    return '<span class="sig-dng">CAUTION</span>';
   }
-  return '<span class="sig-no">UNDERLAY (NO BET)</span>';
+  return '<span class="sig-no">-</span>';
 }
 function getTier(r){const t=String(r.tier||r.abcd||"").toUpperCase();if(["A","B","C","D"].includes(t))return t;const nm=String(r.race_name||"").toLowerCase(),d=Number(r.distance||r.dist||r.dist_m||0),c=String(r.track_cond||"").toLowerCase();if(nm.includes("maiden")||nm.includes("2yo")||nm.includes("hurdle"))return "D";if(d>2000||c.includes("heavy")||c.includes("synth"))return "C";if(d>=1200&&d<=1800&&(nm.includes("bm78")||nm.includes("bm84")||nm.includes("open")||nm.includes("stakes")||nm.includes("cup")))return "A";return "B";}
 var LIVE_NORM={};function saveState(){

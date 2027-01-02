@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 2:53 PM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 2:57 PM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBets" onclick="setMode('bets')" style="border-color:#10b981;color:#34d399;font-weight:700">Today's Bets</button><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -240,9 +240,10 @@ function render(){
           const lp = Number((rawLv && typeof rawLv==="object" ? rawLv.lv : rawLv) || u.live || 0);
           if(lp <= 1.01 || fair <= 1.01) return;
           const edge = ((lp / fair) - 1.0) * 100.0;
-          const op = Number(u.open_odds || 0);
+          const op = Number((typeof OPEN_NORM!=="undefined" && OPEN_NORM ? OPEN_NORM[`${vk}|${rn}|${hk}`] : 0) || u.open_odds || 0);
+          const mvPct = op > 1.01 ? (((lp / op) - 1.0) * 100.0) : 0;
           const isDrift = (op > 1.01 && lp > op * 1.08);
-          const trLbl = (op > 1.01 && lp < op * 0.96) ? "▼ FIRM" : (isDrift ? "▲ DRIFT" : (op > 1.01 ? "● STEADY" : "LIVE"));
+          const trLbl = (op > 1.01 && lp < op * 0.96) ? `▼ FIRM (${mvPct.toFixed(0)}%)` : (isDrift ? `▲ DRIFTED (+${mvPct.toFixed(0)}%)` : (op > 1.01 ? `● STEADY (${mvPct>=0?'+':''}${mvPct.toFixed(0)}%)` : "● STEADY"));
           const cls = (typeof getCls==="function") ? getCls(r) : (r.race_class || "");
           const _t4Arr = Array.isArray(r.full_t4) ? r.full_t4 : [];
           const _t4Hit = _t4Arr.find(x => _norm(x.horse) === hk);
@@ -303,7 +304,7 @@ function render(){
           let resCell = `<span style="color:#94a3b8;font-size:11px">PENDING</span>`;
           if(p.pos === 1){ const netW = p.dutchStake*(p.lp-1.0)*0.95; resCell = `<span class="sig-prime">WON (+${netW.toFixed(2)}u)</span>`; }
           else if(p.pos > 1){ resCell = `<span style="color:#f87171;font-weight:700">${p.pos===2?'2nd':(p.pos===3?'3rd':(p.pos===4?'4th':'UNPLACED'))} (-${p.dutchStake.toFixed(2)}u)</span>`; }
-          html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>#${p.rk}</td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td><b>$${p.lp.toFixed(2)}</b></td><td style="color:#34d399"><b>+${p.edge.toFixed(0)}%</b></td><td><span class="sig-prime">${p.trLbl}</span></td><td>${band}</td><td>${resCell}</td></tr>`;
+          html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>#${p.rk}</td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td><b>$${p.lp.toFixed(2)}</b></td><td style="color:#34d399"><b>+${p.edge.toFixed(0)}%</b></td><td><span class="sig-prime" style="${p.trLbl.startsWith('▼')?'background:#065f46;color:#34d399;border-color:#10b981':'background:#1e293b;color:#38bdf8;border-color:#0284c7'}">${p.trLbl}</span></td><td>${band}</td><td>${resCell}</td></tr>`;
         });
       }
       html += `</tbody></table></div>`;

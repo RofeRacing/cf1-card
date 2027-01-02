@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:31 AM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:32 AM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBets" onclick="setMode('bets')" style="border-color:#10b981;color:#34d399;font-weight:700">Today's Bets</button><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -175,7 +175,51 @@ function render(){
       (r.v2||r.v3||[]).forEach(x=>{const k=(x.horse||"").toLowerCase().trim();const rp=Number(x.res_pos||99);if(!m[k]&&rp<=4)m[k]=rp;});
       return m;
     };
-      if(String(MODE).toLowerCase()==="bets"){const selDay=(document.getElementById("daySel")||{}).value||"2027-01-02";
+      const abFin=abAll.filter(r=>Object.keys(getResMap(r)).length>0);
+    const sysList=[{id:"benter",name:"Benter A+B (Win Signals)"},{id:"v3",name:"V3 Lab (Top 4 Exotics)"},{id:"v2",name:"V2 Locked (Top 4 Exotics)"}];
+    const sumRows=sysList.map(s=>{
+      let wHit=0,qHit=0,tHit=0,f4Hit=0,qElig=0,tElig=0,f4Elig=0;
+      for(const r of abFin){
+        const rm=getResMap(r),posVals=Object.values(rm);
+        const top4=getSysTop4(r,s.id).map(u=>rm[(u.horse||"").toLowerCase().trim()]||99);
+        if(top4.includes(1))wHit++;
+        if(posVals.includes(1)&&posVals.includes(2)){qElig++;if(top4.includes(1)&&top4.includes(2))qHit++;}
+        if(posVals.includes(1)&&posVals.includes(2)&&posVals.includes(3)){tElig++;if(top4.includes(1)&&top4.includes(2)&&top4.includes(3))tHit++;}
+        if(posVals.includes(1)&&posVals.includes(2)&&posVals.includes(3)&&posVals.includes(4)){f4Elig++;if(top4.includes(1)&&top4.includes(2)&&top4.includes(3)&&top4.includes(4))f4Hit++;}
+      }
+      const pct=(a,b)=>b?`${a}/${b} (${(a/b*100).toFixed(1)}%)`:"0/0 (-)";
+      return `<tr><td><b>${s.name}</b></td><td>${abFin.length}</td><td><b>${pct(wHit,abFin.length)}</b></td><td>${pct(qHit,qElig)}</td><td>${pct(tHit,tElig)}</td><td>${pct(f4Hit,f4Elig)}</td></tr>`;
+    }).join("");
+
+    const topCard=document.createElement("div");topCard.className="card";
+    topCard.innerHTML=`<div class="card-hd"><div>Tier A + B Viable Races — Top 4 Coverage & Exotics (${d})</div><div style="font-size:12px;color:#34d399;font-weight:700">${abFin.length} Settled / ${abAll.length} Total Tier A+B Races</div></div>
+    <table style="table-layout:auto"><thead><tr><th>System</th><th>Settled A+B</th><th>Winner in Top 4</th><th>Quinella (1-2 in Top 4)</th><th>Trifecta (1-3 in Top 4)</th><th>First 4 (1-4 in Top 4)</th></tr></thead><tbody>${sumRows}</tbody></table>`;
+    app.appendChild(topCard);
+
+    for(const r of abAll){
+      const cv=(r.venue||"").replace(/^[0-9]+[.][ ]*/,"").trim(),tier=getTier(r),rm=getResMap(r);
+      const hasRes=Object.keys(rm).length>0,pastJump=r.jump_ts&&(Date.now()/1000>Number(r.jump_ts)+720);
+      if(hf&&(hasRes||pastJump))continue;
+      const t4Sorted=(Array.isArray(r.full_t4)?r.full_t4:[]).slice().sort((a,b)=>Number(a.pos||9)-Number(b.pos||9));
+      const resBanner=t4Sorted.length?`<div class="res-box">Official Top 4: ${t4Sorted.map((x,i)=>`${['1st','2nd','3rd','4th'][i]||(i+1)+'th'} #${x.pos} ${x.horse}${x.sp>0?' ($'+Number(x.sp).toFixed(2)+')':''}`).join(' | ')}</div>`:"";
+      const b4=getSysTop4(r,"benter"),v34=getSysTop4(r,"v3"),v24=getSysTop4(r,"v2");
+      const fmtCell=(u)=>{
+        if(!u)return "-";
+        const rawLv=LIVE_ODDS[`${d}|${cv}|${r.race_number}|${u.horse}`]??LIVE_ODDS[`${d}|${r.venue}|${r.race_number}|${u.horse}`]??LIVE_NORM[`${normV(cv)}|${Number(r.race_number)}|${normV(u.horse)}`]??u.live??0;
+        const lp=typeof rawLv==="object"?Number(rawLv.lv||0):Number(rawLv||0),fp=Number(u.fair||0);
+        const pos=rm[(u.horse||"").toLowerCase().trim()];
+        const pBadge=pos===1?` <span class="res-1">1st</span>`:(pos>=2&&pos<=4?` <span class="res-p">${pos===2?'2nd':(pos===3?'3rd':'4th')}</span>`:"");
+        return `<b>#${u.no||'-'} ${u.horse}</b>${pBadge} <span style="color:#94a3b8;font-size:11px">(R:${Number(u.rating)>0?Number(u.rating).toFixed(1):"-"} | F:$${fp>0?fp.toFixed(2):'-'} | L:${lp>0?'$'+lp.toFixed(2):'-'})</span>`;
+      };
+      const gridRows=[0,1,2,3].map(idx=>`<tr><td><b>#${idx+1}</b></td><td>${fmtCell(b4[idx])}</td><td>${fmtCell(v34[idx])}</td><td>${fmtCell(v24[idx])}</td></tr>`).join("");
+      const rc=document.createElement("div");rc.className="card";
+      rc.innerHTML=`<div class="card-hd"><div>${r.jump_lbl?`<span class="tag">${r.jump_lbl}</span>`:""} <span>${cv} R${r.race_number}</span> <span class="tag">${r.distance||r.dist||r.dist_m||''}m</span> <span style="font-weight:400;color:#cbd5e1">${r.race_name||''}</span> <span class="tag t${tier}">TIER ${tier}</span></div><div>${(r.going||r.track_cond)?`<span class="tag" style="color:#34d399;border-color:#065f46">Going: ${r.going||r.track_cond}</span>`:''}</div></div>${resBanner}
+      <table style="table-layout:auto"><thead><tr><th style="width:55px">Rank</th><th>Benter A+B (Positive-Edge Win Signals)</th><th>V3 Lab (Top 4 Exotics)</th><th>V2 Locked (Top 4 Exotics)</th></tr></thead><tbody>${gridRows}</tbody></table>`;
+      app.appendChild(rc);
+    }
+    return;
+  }
+  if(String(MODE).toLowerCase()==="bets"){const selDay=(document.getElementById("daySel")||{}).value||"2027-01-02";
     const dayRaces=(ALL_DAYS[selDay]||[]);
     const winPicks=[], exoPicks=[];
     dayRaces.forEach(r=>{
@@ -226,51 +270,6 @@ function render(){
     });
     html+=`</tbody></table></div>`;
     topCard.innerHTML=html;
-    return;
-  }
-
-  const abFin=abAll.filter(r=>Object.keys(getResMap(r)).length>0);
-    const sysList=[{id:"benter",name:"Benter A+B (Win Signals)"},{id:"v3",name:"V3 Lab (Top 4 Exotics)"},{id:"v2",name:"V2 Locked (Top 4 Exotics)"}];
-    const sumRows=sysList.map(s=>{
-      let wHit=0,qHit=0,tHit=0,f4Hit=0,qElig=0,tElig=0,f4Elig=0;
-      for(const r of abFin){
-        const rm=getResMap(r),posVals=Object.values(rm);
-        const top4=getSysTop4(r,s.id).map(u=>rm[(u.horse||"").toLowerCase().trim()]||99);
-        if(top4.includes(1))wHit++;
-        if(posVals.includes(1)&&posVals.includes(2)){qElig++;if(top4.includes(1)&&top4.includes(2))qHit++;}
-        if(posVals.includes(1)&&posVals.includes(2)&&posVals.includes(3)){tElig++;if(top4.includes(1)&&top4.includes(2)&&top4.includes(3))tHit++;}
-        if(posVals.includes(1)&&posVals.includes(2)&&posVals.includes(3)&&posVals.includes(4)){f4Elig++;if(top4.includes(1)&&top4.includes(2)&&top4.includes(3)&&top4.includes(4))f4Hit++;}
-      }
-      const pct=(a,b)=>b?`${a}/${b} (${(a/b*100).toFixed(1)}%)`:"0/0 (-)";
-      return `<tr><td><b>${s.name}</b></td><td>${abFin.length}</td><td><b>${pct(wHit,abFin.length)}</b></td><td>${pct(qHit,qElig)}</td><td>${pct(tHit,tElig)}</td><td>${pct(f4Hit,f4Elig)}</td></tr>`;
-    }).join("");
-
-    const topCard=document.createElement("div");topCard.className="card";
-    topCard.innerHTML=`<div class="card-hd"><div>Tier A + B Viable Races — Top 4 Coverage & Exotics (${d})</div><div style="font-size:12px;color:#34d399;font-weight:700">${abFin.length} Settled / ${abAll.length} Total Tier A+B Races</div></div>
-    <table style="table-layout:auto"><thead><tr><th>System</th><th>Settled A+B</th><th>Winner in Top 4</th><th>Quinella (1-2 in Top 4)</th><th>Trifecta (1-3 in Top 4)</th><th>First 4 (1-4 in Top 4)</th></tr></thead><tbody>${sumRows}</tbody></table>`;
-    app.appendChild(topCard);
-
-    for(const r of abAll){
-      const cv=(r.venue||"").replace(/^[0-9]+[.][ ]*/,"").trim(),tier=getTier(r),rm=getResMap(r);
-      const hasRes=Object.keys(rm).length>0,pastJump=r.jump_ts&&(Date.now()/1000>Number(r.jump_ts)+720);
-      if(hf&&(hasRes||pastJump))continue;
-      const t4Sorted=(Array.isArray(r.full_t4)?r.full_t4:[]).slice().sort((a,b)=>Number(a.pos||9)-Number(b.pos||9));
-      const resBanner=t4Sorted.length?`<div class="res-box">Official Top 4: ${t4Sorted.map((x,i)=>`${['1st','2nd','3rd','4th'][i]||(i+1)+'th'} #${x.pos} ${x.horse}${x.sp>0?' ($'+Number(x.sp).toFixed(2)+')':''}`).join(' | ')}</div>`:"";
-      const b4=getSysTop4(r,"benter"),v34=getSysTop4(r,"v3"),v24=getSysTop4(r,"v2");
-      const fmtCell=(u)=>{
-        if(!u)return "-";
-        const rawLv=LIVE_ODDS[`${d}|${cv}|${r.race_number}|${u.horse}`]??LIVE_ODDS[`${d}|${r.venue}|${r.race_number}|${u.horse}`]??LIVE_NORM[`${normV(cv)}|${Number(r.race_number)}|${normV(u.horse)}`]??u.live??0;
-        const lp=typeof rawLv==="object"?Number(rawLv.lv||0):Number(rawLv||0),fp=Number(u.fair||0);
-        const pos=rm[(u.horse||"").toLowerCase().trim()];
-        const pBadge=pos===1?` <span class="res-1">1st</span>`:(pos>=2&&pos<=4?` <span class="res-p">${pos===2?'2nd':(pos===3?'3rd':'4th')}</span>`:"");
-        return `<b>#${u.no||'-'} ${u.horse}</b>${pBadge} <span style="color:#94a3b8;font-size:11px">(R:${Number(u.rating)>0?Number(u.rating).toFixed(1):"-"} | F:$${fp>0?fp.toFixed(2):'-'} | L:${lp>0?'$'+lp.toFixed(2):'-'})</span>`;
-      };
-      const gridRows=[0,1,2,3].map(idx=>`<tr><td><b>#${idx+1}</b></td><td>${fmtCell(b4[idx])}</td><td>${fmtCell(v34[idx])}</td><td>${fmtCell(v24[idx])}</td></tr>`).join("");
-      const rc=document.createElement("div");rc.className="card";
-      rc.innerHTML=`<div class="card-hd"><div>${r.jump_lbl?`<span class="tag">${r.jump_lbl}</span>`:""} <span>${cv} R${r.race_number}</span> <span class="tag">${r.distance||r.dist||r.dist_m||''}m</span> <span style="font-weight:400;color:#cbd5e1">${r.race_name||''}</span> <span class="tag t${tier}">TIER ${tier}</span></div><div>${(r.going||r.track_cond)?`<span class="tag" style="color:#34d399;border-color:#065f46">Going: ${r.going||r.track_cond}</span>`:''}</div></div>${resBanner}
-      <table style="table-layout:auto"><thead><tr><th style="width:55px">Rank</th><th>Benter A+B (Positive-Edge Win Signals)</th><th>V3 Lab (Top 4 Exotics)</th><th>V2 Locked (Top 4 Exotics)</th></tr></thead><tbody>${gridRows}</tbody></table>`;
-      app.appendChild(rc);
-    }
     return;
   }
   if(MODE==="stats"){

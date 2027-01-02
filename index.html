@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:46 AM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:50 AM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBets" onclick="setMode('bets')" style="border-color:#10b981;color:#34d399;font-weight:700">Today's Bets</button><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -278,7 +278,7 @@ function render(){
         <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / TRIFECTA / FIRST 4 COMBINATIONS (${exoPicks.length} Races)</span><span class="badge tier-B">62.9% PLACE / 91.3% TOP-4 — USE IN EXOTICS ONLY</span></div>
         <table style="width:100%;table-layout:auto"><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Anchor (Rk #1)</th><th>Fair / Live</th><th>Quinella Box (Top 2)</th><th>Trifecta Box (Top 3)</th><th>First 4 Box (Top 4)</th></tr></thead><tbody>`;
       exoPicks.forEach(p => {
-        html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td><span class="sig-anc">#${p.tab} ${p.horse}</span></td><td>$${p.fair.toFixed(2)} / <b>$${p.lp.toFixed(2)}</b> <span style="color:#94a3b8">(${p.edge>=0?'+':''}${p.edge.toFixed(0)}%)</span></td><td><b>${p.quin}</b></td><td style="color:#e2e8f0">${p.tri}</td><td style="color:#94a3b8;font-size:12px">${p.f4}</td></tr>`;
+        html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td><span class="sig-anc">#${p.tab} ${p.horse}</span></td><td>$${p.fair.toFixed(2)} / <b>$${p.lp.toFixed(2)}</b> <span style="color:#94a3b8">(${p.edge>=0?'+':''}${p.edge.toFixed(0)}%)</span></td><td style="white-space:normal;line-height:1.35"><b>${p.quin}</b></td><td style="white-space:normal;line-height:1.35;color:#e2e8f0">${p.tri}</td><td style="white-space:normal;line-height:1.35;color:#cbd5e1;font-size:12px">${p.f4}</td></tr>`;
       });
       html += `</tbody></table></div>`;
       if(_box) _box.innerHTML = html;
@@ -381,6 +381,7 @@ const trs=rows.map(u=>{const t4x=t4Map[(u.horse||'').toLowerCase().trim()];if(t4
 }
 init();
 </script></body></html>
+
 
 
 

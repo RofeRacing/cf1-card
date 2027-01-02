@@ -244,7 +244,7 @@ function render(){
           const isDrift = (op > 1.01 && lp > op * 1.08);
           const trLbl = (op > 1.01 && lp < op * 0.96) ? "▼ FIRM" : (isDrift ? "▲ DRIFT" : (op > 1.01 ? "● STEADY" : "LIVE"));
           const cls = (typeof getCls==="function") ? getCls(r) : (r.race_class || "");
-          const item = {jt:r.jump_time||"", ven:r.venue||"", rn:rn, cls:cls, tr:tr, rk:rk, tab:u.tab_no||"", horse:u.horse||"", jky:u.jockey||"", fair:fair, lp:lp, edge:edge, trLbl:trLbl};
+          const item = {jt:(r.time||r.jump_time||r.start_time||""), ven:r.venue||"", rn:rn, cls:cls, tr:tr, rk:rk, tab:(u.no||u.number||u.tab_no||""), horse:u.horse||"", jky:u.jockey||"", fair:fair, lp:lp, edge:edge, trLbl:trLbl};
           if(edge >= 5.0 && edge <= 65.0 && lp >= 1.80 && lp <= 12.0 && !isDrift){
             item.tight = (edge <= 35.0 && lp >= 2.20 && lp <= 6.50);
             winPicks.push(item);
@@ -253,12 +253,13 @@ function render(){
           }
         });
       });
-      const byTime = (a,b) => String(a.jt).localeCompare(String(b.jt)) || String(a.ven).localeCompare(String(b.ven)) || a.rn - b.rn;
+      const toMins = s => { const m = String(s||"").match(/(\d+):(\d+)\s*(AM|PM)?/i); if(!m) return 9999; let h = Number(m[1]), mn = Number(m[2]), ap = (m[3]||"").toUpperCase(); if(ap==="PM" && h<12) h+=12; if(ap==="AM" && h===12) h=0; return h*60+mn; };
+      const byTime = (a,b) => (toMins(a.jt) - toMins(b.jt)) || String(a.ven).localeCompare(String(b.ven)) || a.rn - b.rn;
       winPicks.sort(byTime); exoPicks.sort(byTime);
 
-      let html = `<div class="card" style="border-left:4px solid #10b981;margin-bottom:14px">
+      let html = `<div class="card" style="border-left:4px solid #10b981;margin-bottom:16px;width:100%;max-width:none">
         <div class="hd"><span style="color:#34d399;font-weight:700">QUALIFYING PRIME WIN BETS — ${_selDay} (${winPicks.length} Active Plays)</span><span class="badge tier-A">TIER A+B ONLY | FIRM / STEADY | +5% TO +65% EDGE | $1.80–$12.00</span></div>
-        <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Rk</th><th>No.</th><th>Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Market Trend</th><th>Strategy Band</th></tr></thead><tbody>`;
+        <table style="width:100%;table-layout:auto"><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Rk</th><th>No.</th><th>Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Market Trend</th><th>Strategy Band</th></tr></thead><tbody>`;
       if(!winPicks.length){
         html += `<tr><td colspan="12" style="text-align:center;color:#94a3b8;padding:14px">No firm/steady Tier A+B overlays currently in the +5% to +65% ($1.80–$12.00) window. Auto-refreshes every 5 mins.</td></tr>`;
       } else {
@@ -269,9 +270,9 @@ function render(){
       }
       html += `</tbody></table></div>`;
 
-      html += `<div class="card" style="border-left:4px solid #38bdf8">
+      html += `<div class="card" style="border-left:4px solid #38bdf8;width:100%;max-width:none">
         <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / TRIFECTA / FIRST 4 ONLY (${exoPicks.length} Races)</span><span class="badge tier-B">62.9% PLACE / 91.3% TOP-4 — NO STRAIGHT WIN BET</span></div>
-        <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>No.</th><th>Anchor Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Role</th></tr></thead><tbody>`;
+        <table style="width:100%;table-layout:auto"><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>No.</th><th>Anchor Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Role</th></tr></thead><tbody>`;
       exoPicks.forEach(p => {
         html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td>$${p.lp.toFixed(2)}</td><td>${p.edge>=0?'+':''}${p.edge.toFixed(0)}%</td><td><span class="sig-anc">EXOTIC ANCHOR</span></td></tr>`;
       });

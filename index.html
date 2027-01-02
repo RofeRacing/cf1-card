@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 2:59 PM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 3:03 PM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBets" onclick="setMode('bets')" style="border-color:#10b981;color:#34d399;font-weight:700">Today's Bets</button><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -280,8 +280,10 @@ function render(){
         p.isDutch = raceCounts[k] >= 2;
       });
 
+      if(typeof window.CORE_ONLY==="undefined") window.CORE_ONLY = true;
+      const dispPicks = window.CORE_ONLY ? winPicks.filter(p => p.tr==="A" || p.rk===1) : winPicks;
       let sBets=0, sWins=0, sStaked=0, sNet=0;
-      winPicks.forEach(p => {
+      dispPicks.forEach(p => {
         if(p.pos > 0){
           sBets++; sStaked += p.dutchStake;
           if(p.pos === 1){ sWins++; sNet += p.dutchStake * (p.lp - 1.0) * 0.95; }
@@ -293,12 +295,12 @@ function render(){
       const pnlSummary = sBets > 0 ? `<span style="color:${pnlCol};font-weight:700;margin-left:10px">| Settled: ${sWins}/${sBets} Won | Net: ${sNet>=0?'+':''}${sNet.toFixed(2)}u (${sRoi>=0?'+':''}${sRoi.toFixed(1)}% ROI)</span>` : `<span style="color:#94a3b8;margin-left:10px">| Awaiting First Settled Result</span>`;
 
       let html = `<div class="card" style="border-left:4px solid #10b981;margin-bottom:16px;width:100%;max-width:none">
-        <div class="hd"><span style="color:#34d399;font-weight:700">QUALIFYING PRIME WIN BETS — ${_selDay} (${winPicks.length} Plays)${pnlSummary}</span><span class="badge tier-A">TIER A+B | RK #1–3 | FIRM / STEADY | +5% TO +65% | AUTO-DUTCH</span></div>
+        <div class="hd"><span style="color:#34d399;font-weight:700">QUALIFYING PRIME WIN BETS — ${_selDay} (${dispPicks.length} ${window.CORE_ONLY?"Core Top Picks":"All Rk #1–3 Plays"})${pnlSummary}</span><button onclick="window.CORE_ONLY=!window.CORE_ONLY;render();" style="background:${window.CORE_ONLY?'#10b981':'#1e293b'};color:${window.CORE_ONLY?'#022c22':'#e2e8f0'};border:1px solid #10b981;border-radius:6px;padding:3px 10px;font-weight:700;cursor:pointer;font-size:11px">${window.CORE_ONLY?"★ CORE TOP PICKS (Tier A + Rk #1) — Click for All":"ALL RK #1–3 PLAYS — Click for Core Only"}</button></div>
         <table style="width:100%;table-layout:auto"><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Rk</th><th>No.</th><th>Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Trend</th><th>Stake / Band</th><th>Result</th></tr></thead><tbody>`;
-      if(!winPicks.length){
+      if(!dispPicks.length){
         html += `<tr><td colspan="12" style="text-align:center;color:#94a3b8;padding:14px">No firm/steady Tier A+B overlays currently in the +5% to +65% ($1.80–$12.00) window. Auto-refreshes every 5 mins.</td></tr>`;
       } else {
-        winPicks.forEach(p => {
+        dispPicks.forEach(p => {
           const stakeTag = p.isDutch ? ` <b>[DUTCH ${p.dutchStake.toFixed(2)}u]</b>` : ` [1.00u]`;
           const band = (p.tight ? '<span class="sig-prime">TIGHT BAND</span>' : '<span class="sig-t2" style="background:#065f46;color:#a7f3d0;border-color:#10b981">SWEET SPOT</span>') + `<span style="color:#fbbf24;font-size:11px">${stakeTag}</span>`;
           let resCell = `<span style="color:#94a3b8;font-size:11px">PENDING</span>`;

@@ -18,7 +18,7 @@ tr.scr{opacity:0.45;text-decoration:line-through}tr.prime{background:rgba(6,78,5
 .val-pass{background:#1e293b;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:11px}
 .res-box{background:#052e16;border-bottom:1px solid #14532d;color:#86efac;padding:6px 14px;font-size:12px;font-weight:600}.fig{display:inline-block;background:#1e293b;color:#cbd5e1;padding:1px 4px;border-radius:3px;font-size:10.5px;margin-right:2px}
 </style></head><body>
-<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:37 AM AEDT | Rated Races + Splits</small></div>
+<div class="top"><div class="row1"><div><b>CF1 Family Race Card</b> <span class="pill">LIVE OK</span> <button id="btnRun" class="run" style="display:none" onclick="alert('Run Start_CF1_Daily_Card.bat on Desktop')">Run Today's Card</button> <small style="color:#94a3b8">Updated: 11:38 AM AEDT | Rated Races + Splits</small></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select id="daySel"></select><select id="venueSel"></select><button id="btnBets" onclick="setMode('bets')" style="border-color:#10b981;color:#34d399;font-weight:700">Today's Bets</button><button id="btnBenter" class="benter active" onclick="setMode('benter')">Benter A+B (Win Signals)</button><button id="btnV3" onclick="setMode('v3')">V3 Lab (Top 4 Exotics)</button><button id="btnV2" onclick="setMode('v2')">V2 Locked (Top 4 Exotics)</button><button id="btnStats" onclick="setMode('stats')">Strike Overview</button><button id="btnTop4" onclick="setMode('top4')">Tier A+B Top 4</button><label style="font-size:11.5px"><input type="checkbox" id="chkTierAB" onchange="render()"> Tier A+B</label><label style="font-size:11.5px"><input type="checkbox" id="chkHideFin" onchange="render()"> Hide Finished</label><label style="font-size:11.5px"><input type="checkbox" id="chkSplits" onchange="render()"> Full Splits</label><label style="font-size:11.5px;color:#fbbf24"><input type="checkbox" id="chkDad" checked onchange="render()"> + Dad Overlays</label></div></div>
 <div class="legend"><span><b class="tA">TIER A (Preferred):</b> 1200-1800m Open/BM78+/Stakes</span><span><b class="tB">TIER B (Acceptable):</b> Sprint/1000-2000m, Soft 6, 3YO, WFA</span><span><b class="tC">TIER C (Research):</b> &gt;2000m, Heavy 8-10, Synth</span><span><b class="tD">TIER D (Exclude):</b> Maiden, 2YO, Jumps</span></div></div><div class="wrap" id="app"></div>
 <script>
@@ -219,57 +219,67 @@ function render(){
     }
     return;
   }
-  if(String(MODE).toLowerCase()==="bets"){const app=document.getElementById("app");const selDay=(document.getElementById("daySel")||{}).value||"2027-01-02";
-    const dayRaces=(ALL_DAYS[selDay]||[]);
-    const winPicks=[], exoPicks=[];
-    dayRaces.forEach(r=>{
-      const tr=getTier(r);
-      if(!["A","B"].includes(tr)) return;
-      let rows=renormActive((r.v3||r.v2||[]).map(x=>Object.assign({},x))).filter(u=>!u.scratched);
-      rows.slice(0,2).forEach((u,idx)=>{
-        const rk=idx+1;
-        const fair=Number(u.fair||0);
-        const vk=normW((r.venue||"")), rn=Number(r.race_number||0), hk=normW(u.horse);
-        const rawLv=LIVE_NORM[`${vk}|${rn}|${hk}`];
-        const lp=Number((rawLv&&typeof rawLv==="object"?rawLv.lv:rawLv)||u.live||0);
-        if(lp<=1.01 || fair<=1.01) return;
-        const edge=((lp/fair)-1.0)*100.0;
-        const op=Number(u.open_odds||0);
-        const isDrift=(op>1.01 && lp > op*1.08);
-        const trLbl=(op>1.01 && lp < op*0.96)?"▼ FIRM":(isDrift?"▲ DRIFT":(op>1.01?"● STEADY":"LIVE"));
-        const item={jt:r.jump_time||"",ven:(r.venue||""),rn:rn,cls:getCls(r),tr:tr,rk:rk,tab:u.tab_no||"",horse:u.horse,jky:u.jockey||"",fair:fair,lp:lp,edge:edge,op:op,trLbl:trLbl,isDrift:isDrift};
-        if(edge>=5.0 && edge<=65.0 && lp>=1.80 && lp<=12.0 && !isDrift){
-          item.tight=(edge<=35.0 && lp>=2.20 && lp<=6.50);
-          winPicks.push(item);
-        } else if(rk===1 && edge<5.0){
-          exoPicks.push(item);
-        }
+    if(String(MODE).toLowerCase()==="bets"){
+    const _box = document.getElementById("app") || document.getElementById("cards") || document.querySelector(".wrap,.container,main");
+    try {
+      const _selDay = (document.getElementById("daySel")||{}).value || Object.keys(ALL_DAYS||{}).sort().pop() || "2027-01-02";
+      const _norm = s => String(s||"").toLowerCase().replace(/^royal\s+|\s+park$/g,"").replace(/[^a-z0-9]/g,"");
+      const _races = (ALL_DAYS && ALL_DAYS[_selDay]) ? ALL_DAYS[_selDay] : [];
+      const winPicks = [], exoPicks = [];
+      _races.forEach(r => {
+        const tr = (typeof getTier==="function") ? getTier(r) : "B";
+        if(tr !== "A" && tr !== "B") return;
+        const src = (r.v3 && r.v3.length) ? r.v3 : (r.v2 || []);
+        let rows = (typeof renormActive==="function") ? renormActive(src.map(x=>Object.assign({},x))) : src.slice();
+        rows = rows.filter(u => !u.scratched);
+        rows.slice(0,2).forEach((u, idx) => {
+          const rk = idx + 1;
+          const fair = Number(u.fair || 0);
+          const vk = _norm(r.venue), rn = Number(r.race_number || 0), hk = _norm(u.horse);
+          const rawLv = (typeof LIVE_NORM!=="undefined" && LIVE_NORM) ? LIVE_NORM[`${vk}|${rn}|${hk}`] : null;
+          const lp = Number((rawLv && typeof rawLv==="object" ? rawLv.lv : rawLv) || u.live || 0);
+          if(lp <= 1.01 || fair <= 1.01) return;
+          const edge = ((lp / fair) - 1.0) * 100.0;
+          const op = Number(u.open_odds || 0);
+          const isDrift = (op > 1.01 && lp > op * 1.08);
+          const trLbl = (op > 1.01 && lp < op * 0.96) ? "▼ FIRM" : (isDrift ? "▲ DRIFT" : (op > 1.01 ? "● STEADY" : "LIVE"));
+          const cls = (typeof getCls==="function") ? getCls(r) : (r.race_class || "");
+          const item = {jt:r.jump_time||"", ven:r.venue||"", rn:rn, cls:cls, tr:tr, rk:rk, tab:u.tab_no||"", horse:u.horse||"", jky:u.jockey||"", fair:fair, lp:lp, edge:edge, trLbl:trLbl};
+          if(edge >= 5.0 && edge <= 65.0 && lp >= 1.80 && lp <= 12.0 && !isDrift){
+            item.tight = (edge <= 35.0 && lp >= 2.20 && lp <= 6.50);
+            winPicks.push(item);
+          } else if(rk === 1 && edge < 5.0){
+            exoPicks.push(item);
+          }
+        });
       });
-    });
-    const byTime=(a,b)=>String(a.jt).localeCompare(String(b.jt))||String(a.ven).localeCompare(String(b.ven))||a.rn-b.rn;
-    winPicks.sort(byTime); exoPicks.sort(byTime);
+      const byTime = (a,b) => String(a.jt).localeCompare(String(b.jt)) || String(a.ven).localeCompare(String(b.ven)) || a.rn - b.rn;
+      winPicks.sort(byTime); exoPicks.sort(byTime);
 
-    let html=`<div class="card" style="border-left:4px solid #10b981;margin-bottom:14px">
-      <div class="hd"><span style="color:#34d399;font-weight:700">QUALIFYING PRIME WIN BETS — ${selDay} (${winPicks.length} Active Plays)</span><span class="badge tier-A">TIER A+B ONLY | FIRM / STEADY | +5% TO +65% EDGE | $1.80–$12.00</span></div>
-      <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Rk</th><th>No.</th><th>Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Market Trend</th><th>Strategy Band</th></tr></thead><tbody>`;
-    if(!winPicks.length){
-      html+=`<tr><td colspan="12" style="text-align:center;color:#94a3b8;padding:14px">No firm/steady Tier A+B overlays currently in the +5% to +65% ($1.80–$12.00) window. Auto-refreshes every 5 mins.</td></tr>`;
-    } else {
-      winPicks.forEach(p=>{
-        const band=p.tight?'<span class="sig-prime">TIGHT BAND (#9: +5–35%, $2.20–$6.50)</span>':'<span class="sig-t2" style="background:#065f46;color:#a7f3d0;border-color:#10b981">SWEET SPOT (#7: +5–65%, $1.80–$12)</span>';
-        html+=`<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>#${p.rk}</td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td><b>$${p.lp.toFixed(2)}</b></td><td style="color:#34d399"><b>+${p.edge.toFixed(0)}%</b></td><td><span class="sig-prime">${p.trLbl}</span></td><td>${band}</td></tr>`;
+      let html = `<div class="card" style="border-left:4px solid #10b981;margin-bottom:14px">
+        <div class="hd"><span style="color:#34d399;font-weight:700">QUALIFYING PRIME WIN BETS — ${_selDay} (${winPicks.length} Active Plays)</span><span class="badge tier-A">TIER A+B ONLY | FIRM / STEADY | +5% TO +65% EDGE | $1.80–$12.00</span></div>
+        <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Rk</th><th>No.</th><th>Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Market Trend</th><th>Strategy Band</th></tr></thead><tbody>`;
+      if(!winPicks.length){
+        html += `<tr><td colspan="12" style="text-align:center;color:#94a3b8;padding:14px">No firm/steady Tier A+B overlays currently in the +5% to +65% ($1.80–$12.00) window. Auto-refreshes every 5 mins.</td></tr>`;
+      } else {
+        winPicks.forEach(p => {
+          const band = p.tight ? '<span class="sig-prime">TIGHT BAND (#9: +5–35%, $2.20–$6.50)</span>' : '<span class="sig-t2" style="background:#065f46;color:#a7f3d0;border-color:#10b981">SWEET SPOT (#7: +5–65%, $1.80–$12)</span>';
+          html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>#${p.rk}</td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td><b>$${p.lp.toFixed(2)}</b></td><td style="color:#34d399"><b>+${p.edge.toFixed(0)}%</b></td><td><span class="sig-prime">${p.trLbl}</span></td><td>${band}</td></tr>`;
+        });
+      }
+      html += `</tbody></table></div>`;
+
+      html += `<div class="card" style="border-left:4px solid #38bdf8">
+        <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / TRIFECTA / FIRST 4 ONLY (${exoPicks.length} Races)</span><span class="badge tier-B">62.9% PLACE / 91.3% TOP-4 — NO STRAIGHT WIN BET</span></div>
+        <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>No.</th><th>Anchor Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Role</th></tr></thead><tbody>`;
+      exoPicks.forEach(p => {
+        html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td>$${p.lp.toFixed(2)}</td><td>${p.edge>=0?'+':''}${p.edge.toFixed(0)}%</td><td><span class="sig-anc">EXOTIC ANCHOR</span></td></tr>`;
       });
+      html += `</tbody></table></div>`;
+      if(_box) _box.innerHTML = html;
+    } catch(err) {
+      if(_box) _box.innerHTML = `<div class="card" style="color:#f87171;padding:16px">Today's Bets Error: ${err.message}</div>`;
     }
-    html+=`</tbody></table></div>`;
-
-    html+=`<div class="card" style="border-left:4px solid #38bdf8">
-      <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / TRIFECTA / FIRST 4 ONLY (${exoPicks.length} Races)</span><span class="badge tier-B">62.9% PLACE / 91.3% TOP-4 — NO STRAIGHT WIN BET</span></div>
-      <table><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>No.</th><th>Anchor Horse</th><th>Jockey</th><th>Fair $</th><th>Live $</th><th>Edge</th><th>Role</th></tr></thead><tbody>`;
-    exoPicks.forEach(p=>{
-      html+=`<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td>${p.tab}</td><td><b>${p.horse}</b></td><td>${p.jky}</td><td>$${p.fair.toFixed(2)}</td><td>$${p.lp.toFixed(2)}</td><td>${p.edge>=0?'+':''}${p.edge.toFixed(0)}%</td><td><span class="sig-anc">EXOTIC ANCHOR</span></td></tr>`;
-    });
-    html+=`</tbody></table></div>`;
-    topCard.innerHTML=html;
     return;
   }
   if(MODE==="stats"){

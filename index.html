@@ -248,7 +248,7 @@ function render(){
           if(edge >= 5.0 && edge <= 65.0 && lp >= 1.80 && lp <= 12.0 && !isDrift){
             item.tight = (edge <= 35.0 && lp >= 2.20 && lp <= 6.50);
             winPicks.push(item);
-          } else if(rk === 1 && edge < 5.0){
+          } else if(rk === 1 && edge < 5.0 && rows.length >= 8){
             const t4 = rows.slice(0,4).map(x => ({n: String(x.no||x.number||x.tab_no||""), h: x.horse}));
             const nums = t4.map(x => `#${x.n}`).join(", ");
             const names = t4.map(x => `#${x.n} ${x.h}`).join(" / ");
@@ -281,7 +281,7 @@ function render(){
       html += `</tbody></table></div>`;
 
       html += `<div class="card" style="border-left:4px solid #38bdf8;margin-top:18px;width:100%;max-width:none">
-        <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / EXACTA / TRIFECTA / FIRST 4 (TOP 4 SELECTIONS) (${exoPicks.length} Races)</span><span class="badge tier-B">62.9% PLACE / 91.3% TOP-4 — USE IN EXOTICS ONLY</span></div>
+        <div class="hd"><span style="color:#38bdf8;font-weight:700">EXOTIC ANCHORS — QUINELLA / EXACTA / TRIFECTA / FIRST 4 (TOP 4 SELECTIONS) (${exoPicks.length} Races)</span><span class="badge tier-B">MIN 8 RUNNERS | 62.9% PLACE / 91.3% TOP-4 — USE IN EXOTICS ONLY</span></div>
         <table style="width:100%;table-layout:auto"><thead><tr><th>Time</th><th>Race</th><th>Tier</th><th>Anchor (Rk #1)</th><th>Fair / Live</th><th>Top 4 Horses (Rk #1–#4)</th><th>Quinella (Top 4)</th><th>Exacta (Top 4)</th><th>Trifecta (Top 4)</th><th>First 4 (Top 4)</th></tr></thead><tbody>`;
       exoPicks.forEach(p => {
         html += `<tr><td>${p.jt}</td><td><b>${p.ven} R${p.rn}</b> <span style="color:#94a3b8;font-size:11px">(${p.cls})</span></td><td><span class="badge tier-${p.tr}">TIER ${p.tr}</span></td><td><span class="sig-anc">#${p.tab} ${p.horse}</span></td><td>$${p.fair.toFixed(2)} / <b>$${p.lp.toFixed(2)}</b> <span style="color:#94a3b8">(${p.edge>=0?'+':''}${p.edge.toFixed(0)}%)</span></td><td style="white-space:normal;line-height:1.35;font-size:12px"><b>${p.names}</b></td><td style="white-space:normal;line-height:1.35;font-size:12px">${p.quin}</td><td style="white-space:normal;line-height:1.35;font-size:12px">${p.exa}</td><td style="white-space:normal;line-height:1.35;font-size:12px">${p.tri}</td><td style="white-space:normal;line-height:1.35;font-size:12px">${p.f4}</td></tr>`;
@@ -387,6 +387,7 @@ const trs=rows.map(u=>{const t4x=t4Map[(u.horse||'').toLowerCase().trim()];if(t4
 }
 init();
 </script></body></html>
+
 
 
 
